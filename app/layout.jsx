@@ -1,0 +1,1 @@
+import './globals.css'; export const metadata={title:'Urban Interior & Decor | Live 3D Studio, Gorakhpur',description:'Explore real-time interior design concepts and plan your project with Urban Interior & Decor.'}; export default function Layout({children}){return <html lang="en"><body>{children}</body></html>}
