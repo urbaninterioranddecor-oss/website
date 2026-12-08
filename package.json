@@ -1,0 +1,1 @@
+{"name":"urban-interior-decor","private":true,"scripts":{"build":"next build","dev":"next dev","start":"next start"},"dependencies":{"next":"^15.5.0","react":"^19.1.0","react-dom":"^19.1.0","three":"0.180.0"},"engines":{"node":"22.x"}}
