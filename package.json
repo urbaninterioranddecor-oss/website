@@ -4,8 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
-    "start": "next start"
+    "build": "node scripts/render-interior-film.mjs && next build",
+    "start": "next start",
+    "render:film": "node scripts/render-interior-film.mjs"
   },
   "dependencies": {
     "next": "^15.5.0",
@@ -15,5 +16,8 @@
   },
   "engines": {
     "node": "22.x"
+  },
+  "devDependencies": {
+    "@ffmpeg-installer/ffmpeg": "1.1.0"
   }
 }
