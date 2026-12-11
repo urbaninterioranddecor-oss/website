@@ -1,9 +1,11 @@
-/** @type {import('next').NextConfig} */
-const nextConfig = {
-  async rewrites() {
-    return {
-      beforeFiles: [{ source: '/', destination: '/urban-cinematic.html' }],
-    };
-  },
-};
-export default nextConfig;
+import { PHASE_DEVELOPMENT_SERVER, PHASE_PRODUCTION_BUILD } from 'next/constants.js';
+import { buildHomepage } from './scripts/build-homepage.mjs';
+
+export default function configure(phase) {
+  if (phase === PHASE_DEVELOPMENT_SERVER || phase === PHASE_PRODUCTION_BUILD) buildHomepage();
+  return {
+    async rewrites() {
+      return { beforeFiles: [{ source: '/', destination: '/urban-homepage.html' }] };
+    },
+  };
+}

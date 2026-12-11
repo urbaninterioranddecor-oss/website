@@ -2,3 +2,5 @@ node_modules
 .next
 .vercel
 .env*
+
+/public/urban-homepage.html
