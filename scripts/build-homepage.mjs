@@ -1,8 +1,10 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 
 const publicDir = new URL('../public/', import.meta.url);
 const input = new URL('urban-cinematic.html', publicDir);
 const output = new URL('urban-homepage.html', publicDir);
+const assetsDir = new URL('urban-assets/', publicDir);
 
 const css = `<style>
 .finished-hero{position:relative;min-height:100svh;isolation:isolate;overflow:hidden;display:flex;align-items:flex-end;background:#211c17;color:#faf4e9;padding:110px 6vw 92px}
@@ -35,6 +37,8 @@ const player = `<script>
     if (document.hidden || !visible || userPaused || (preference.matches && !manualPlay)) film.pause();
     else film.play().catch(sync);
   };
+  film.muted = true;
+  film.defaultMuted = true;
   film.addEventListener('play', sync);
   film.addEventListener('pause', sync);
   film.addEventListener('error', () => { film.hidden = true; button.hidden = true; });
@@ -46,8 +50,16 @@ const player = `<script>
   });
   preference.addEventListener('change', () => { manualPlay = false; update(); });
   document.addEventListener('visibilitychange', update);
-  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); }, { threshold: .15 })
-    .observe(document.getElementById('transformation'));
+  const section = document.getElementById('transformation');
+  const rect = section.getBoundingClientRect();
+  visible = rect.bottom > 0 && rect.top < window.innerHeight;
+  update();
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      update();
+    }, { threshold: .15 }).observe(section);
+  }
 })();
 </script>`;
 
@@ -62,5 +74,20 @@ export function buildHomepage() {
   html = replaceExactlyOnce(html, /\/\/ Construction is rendered from one aligned architectural concept,[\s\S]*?(?=<\/script><\/body>)/g, '');
   html = replaceExactlyOnce(html, /<\/head>/g, css + '</head>');
   html = replaceExactlyOnce(html, /<\/body>/g, player + '</body>');
+  // Keep the original design source intact, but do not block the homepage
+  // and its scripts on several megabytes of base64-encoded images.
+  // Hashing the original bytes deduplicates assets without changing quality.
+  mkdirSync(assetsDir, { recursive: true });
+  const written = new Set();
+  html = html.replace(/data:image\/webp;base64,([A-Za-z0-9+/=]+)/g, (_, encoded) => {
+    const bytes = Buffer.from(encoded, 'base64');
+    const name = createHash('sha256').update(bytes).digest('hex').slice(0, 24) + '.webp';
+    if (!written.has(name)) {
+      writeFileSync(new URL(name, assetsDir), bytes);
+      written.add(name);
+    }
+    return '/urban-assets/' + name;
+  });
   writeFileSync(output, html);
+  console.log(`Urban homepage: ${Buffer.byteLength(html)} bytes; ${written.size} original-quality image assets`);
 }
