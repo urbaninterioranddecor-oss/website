@@ -19,8 +19,8 @@ const css = `<style>
 </style>`;
 
 const hero = `<section id="transformation" class="finished-hero" aria-label="Finished living room concept">
-<img id="film-fallback" class="finished-hero__media" src="/media/urban-living-poster.jpg" alt="Warm contemporary living room design concept" fetchpriority="high">
-<video id="opening-film" class="finished-hero__media" src="/media/urban-living-film.mp4" poster="/media/urban-living-poster.jpg" muted playsinline loop preload="metadata" aria-label="Animated living room concept"></video>
+<img id="film-fallback" class="finished-hero__media" src="/media/urban-luxury-poster.jpg" alt="Warm contemporary living room design concept" fetchpriority="high">
+<video id="opening-film" class="finished-hero__media" src="/media/urban-luxury-hero.mp4" poster="/media/urban-luxury-poster.jpg" muted playsinline loop preload="metadata" aria-label="Animated living room concept"></video>
 <div class="finished-hero__shade" aria-hidden="true"></div>
 <div class="finished-hero__copy"><div class="eyebrow">Interior architecture / Gorakhpur</div><h1>Simply elegant.<br><em>Beautifully yours.</em></h1><p>Considered spaces. Refined materials. A home that feels like you.</p>
 <div class="finished-hero__actions"><a href="#experience">Explore our interiors ↗</a><a href="#project">Plan your project ↗</a><button id="film-toggle" type="button" hidden>Play film</button></div></div>
