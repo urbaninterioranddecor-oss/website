@@ -87,7 +87,7 @@ const player = `<script>
     schedule();
   }
   function chooseFilm() {
-    const source = desktop.matches ? '/media/urban-landscape-scroll-15s.mp4' : '/media/urban-portrait-scroll.mp4';
+    const source = desktop.matches ? '/media/urban-landscape-kitchen-scroll-15s.mp4' : '/media/urban-portrait-kitchen-scroll.mp4';
     const poster = desktop.matches ? '/media/urban-landscape-enhanced-poster.jpg' : '/media/urban-walkthrough-poster.jpg';
     if (film.getAttribute('src') !== source && !preference.matches) {
       failed = false;

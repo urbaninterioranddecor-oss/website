@@ -2,7 +2,7 @@
 import {useEffect,useRef,useState} from 'react';
 const items=[
  ['living','Living room','Original concept'],['living-ivory','Living room','Ivory finish'],['living-sage','Living room','Sage finish'],['living-charcoal','Living room','Charcoal finish'],
- ['kitchen','Kitchen','Original concept'],['kitchen-ivory','Kitchen','Ivory finish'],['kitchen-sage','Kitchen','Sage finish'],['kitchen-charcoal','Kitchen','Charcoal finish'],
+ ['kitchen-reference','Kitchen','Luxury taupe kitchen'],
  ['bedroom','Bedroom','Original concept'],['bedroom-ivory','Bedroom','Ivory finish'],['bedroom-sage','Bedroom','Sage finish'],['bedroom-charcoal','Bedroom','Charcoal finish'],
  ['vanity','Details','Vanity concept'],['wardrobe','Details','Bespoke wardrobe'],['lighting','Details','Ceiling & lighting'],['detail','Details','Material detail']
 ];
