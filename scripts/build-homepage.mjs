@@ -69,7 +69,7 @@ const player = `<script>
   document.addEventListener('visibilitychange', update);
   const section = document.getElementById('transformation');
   const chooseFilm = () => {
-    const source = desktop.matches ? '/media/urban-landscape-regenerated-60s.mp4' : '/media/urban-walkthrough-web.mp4';
+    const source = desktop.matches ? '/media/urban-landscape-regenerated-15s.mp4' : '/media/urban-walkthrough-web.mp4';
     const poster = desktop.matches ? '/media/urban-landscape-poster.jpg' : '/media/urban-walkthrough-poster.jpg';
     if (film.getAttribute('src') === source) return;
     film.hidden = false;
