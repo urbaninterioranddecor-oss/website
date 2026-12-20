@@ -6,13 +6,18 @@ import {useState,useRef,useEffect} from 'react';
 import {rooms,finishes,image} from '../lib/studio';
 function Cinema(){
  const video=useRef(null),section=useRef(null);
+ const [wide,setWide]=useState(false),[scene,setScene]=useState(0);
+ const panoramaAnchors=[1,7,14,21,28,35,42,49],panoramaTimes=[0,4.5,10.5,17.5,24.5,31.5,38.5,45.5];
+ useEffect(()=>{const mq=window.matchMedia('(min-width: 900px)');const sync=()=>setWide(mq.matches);sync();mq.addEventListener('change',sync);return()=>mq.removeEventListener('change',sync)},[]);
+ const syncScene=(e)=>{let i=0;for(let j=1;j<panoramaTimes.length;j++)if(e.currentTarget.currentTime>=panoramaTimes[j])i=j;setScene(i)};
  const [reduced,setReduced]=useState(true),[visible,setVisible]=useState(true),[paused,setPaused]=useState(false),[playing,setPlaying]=useState(false),[failed,setFailed]=useState(false),[ready,setReady]=useState(false);
  useEffect(()=>{const mq=window.matchMedia('(prefers-reduced-motion: reduce)');const update=()=>setReduced(mq.matches);update();mq.addEventListener('change',update);const obs=new IntersectionObserver(([e])=>setVisible(e.isIntersecting),{threshold:.12});if(section.current)obs.observe(section.current);return()=>{obs.disconnect();mq.removeEventListener('change',update)}},[]);
  useEffect(()=>{const v=video.current;if(!v||failed)return;if(reduced||paused||!visible){v.pause();return}v.play().catch(()=>setPlaying(false))},[reduced,paused,visible,failed]);
  function toggle(){const v=video.current;if(!v)return;if(v.paused){setPaused(false);v.play().catch(()=>setPlaying(false))}else{setPaused(true);v.pause()}}
  return <section ref={section} id="transformation" className="luxury-hero" aria-label="Urban Interior and Decor, interior design showcase">
+ {wide&&<div className="luxury-panoramas" aria-hidden="true">{panoramaAnchors.map((anchor,i)=><img key={anchor} alt="" decoding="async" fetchPriority={i===0?'high':'low'} className={scene===i?'is-active':''} src={'/media/urban-wide-'+anchor+'.webp'}/>)}</div>}
  <img className="luxury-poster" src="/media/urban-walkthrough-poster.jpg" alt="Luxury home walkthrough preview" fetchPriority="high"/>
- {!failed&&<video ref={video} className={'luxury-video '+(ready?'is-ready':'')} src="/media/urban-walkthrough-web.mp4" poster="/media/urban-walkthrough-poster.jpg" muted playsInline loop preload="metadata" onLoadedData={()=>setReady(true)} onPlaying={()=>setPlaying(true)} onPause={()=>setPlaying(false)} onError={()=>{setFailed(true);setPlaying(false)}} aria-label="Luxury home design inspiration walkthrough"/>}
+ {!failed&&<video ref={video} className={'luxury-video '+(ready?'is-ready':'')} src="/media/urban-walkthrough-web.mp4" poster="/media/urban-walkthrough-poster.jpg" muted playsInline loop preload="metadata" onTimeUpdate={syncScene} onSeeked={syncScene} onLoadedData={()=>setReady(true)} onPlaying={()=>setPlaying(true)} onPause={()=>setPlaying(false)} onError={()=>{setFailed(true);setPlaying(false)}} aria-label="Luxury home design inspiration walkthrough"/>}
  <div className="luxury-shade"/>
  <div className="luxury-intro"><span className="luxury-kicker"><i/> INTERIOR ARCHITECTURE / GORAKHPUR</span><h1>Simply elegant.<br/><em>Beautifully yours.</em></h1><p>Considered spaces. Refined materials. A home that feels like you.</p><div className="luxury-actions"><a href="#experience" className="luxury-primary">Explore our interiors <span>↗</span></a><a href="#project" className="luxury-link">Plan your project ↗</a></div></div>
  <div className="luxury-bottom"><a href="#experience" className="luxury-scroll"><span>↓</span> DISCOVER THE COLLECTION</a><span className="luxury-credit">01 / THE ART OF LIVING · DESIGN INSPIRATION</span>{!failed&&!reduced&&<button className="luxury-toggle" onClick={toggle} aria-label={playing?'Pause interior film':'Play interior film'}>{playing?'Ⅱ':'▷'} <span>{playing?'Pause film':'Play film'}</span></button>}</div>

@@ -27,9 +27,22 @@ const css = `<style>
   .finished-hero__copy h1{font-size:clamp(2.8rem,6.2vw,6.5rem)}
   .finished-hero__shade{background:linear-gradient(90deg,#17110e96,transparent 67%),linear-gradient(0deg,#17110ebf,transparent 30%)}
 }
+
+/* Portrait film retained; wide desktop sides are AI-assisted panoramas timed to playback. */
+.finished-hero__panoramas{display:none}
+@media(min-width:900px){
+  .finished-hero::before{z-index:-4}
+  .finished-hero__panoramas{display:block;position:absolute;inset:0;overflow:hidden;z-index:-3;pointer-events:none;background:url('/media/urban-wide-1.webp') center/cover no-repeat}
+  .finished-hero__panoramas img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.025);filter:brightness(.90) saturate(.92) blur(1.5px);transition:opacity .9s ease,transform 8s ease-out}
+  .finished-hero__panoramas img.is-active{opacity:1;transform:scale(1.065)}
+  .finished-hero__media{inset:0 auto 0 50%;width:min(100%,56.25svh);height:100%;transform:translateX(-50%);object-fit:contain;mask-image:linear-gradient(90deg,transparent 0%,#000 9%,#000 91%,transparent 100%)}
+  .finished-hero__shade{background:linear-gradient(90deg,#17110e73,transparent 67%),linear-gradient(0deg,#17110ee8 0%,#17110e30 42%,transparent 75%)}
+}
+@media(prefers-reduced-motion:reduce){.finished-hero__panoramas img{transition:none}}
 </style>`;
 
 const hero = `<section id="transformation" class="finished-hero" aria-label="Urban interior design showcase">
+<div class="finished-hero__panoramas" id="film-panoramas" aria-hidden="true"></div>
 <img id="film-fallback" class="finished-hero__media" src="/media/urban-walkthrough-poster.jpg" alt="Luxury home walkthrough preview" fetchpriority="high">
 <video id="opening-film" class="finished-hero__media" src="/media/urban-walkthrough-web.mp4" poster="/media/urban-walkthrough-poster.jpg" muted playsinline loop preload="metadata" aria-label="Luxury home design inspiration walkthrough"></video>
 <div class="finished-hero__shade" aria-hidden="true"></div>
@@ -42,6 +55,38 @@ const player = `<script>
   const film = document.getElementById('opening-film');
   const button = document.getElementById('film-toggle');
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
+
+  const panoramas = document.getElementById('film-panoramas');
+  const desktop = matchMedia('(min-width: 900px)');
+  const frames = [1,7,14,21,28,35,42,49];
+  const times = [0,4.5,10.5,17.5,24.5,31.5,38.5,45.5];
+  let panoramaLayers = [], activeScene = -1;
+  function syncPanorama() {
+    if (!desktop.matches) return;
+    if (!panoramaLayers.length) {
+      panoramaLayers = frames.map((anchor, i) => {
+        const img = document.createElement('img');
+        img.alt = '';
+        img.decoding = 'async';
+        img.fetchPriority = i === 0 ? 'high' : 'low';
+        img.src = '/media/urban-wide-' + anchor + '.webp';
+        panoramas.appendChild(img);
+        return img;
+      });
+    }
+    let current = 0;
+    for (let i = 1; i < times.length; i++) if (film.currentTime >= times[i]) current = i;
+    if (current !== activeScene) {
+      panoramaLayers.forEach((img, i) => img.classList.toggle('is-active', i === current));
+      activeScene = current;
+      panoramas.dataset.scene = String(frames[current]);
+    }
+  }
+  desktop.addEventListener('change', syncPanorama);
+  film.addEventListener('timeupdate', syncPanorama);
+  film.addEventListener('seeked', syncPanorama);
+  syncPanorama();
+
   let visible = false, userPaused = false, manualPlay = false;
   const sync = () => { button.textContent = film.paused ? 'Play film' : 'Pause film'; };
   const update = () => {
