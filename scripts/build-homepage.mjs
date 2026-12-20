@@ -18,9 +18,9 @@ const css = `<style>
 @media(prefers-reduced-motion:reduce){.finished-hero *{scroll-behavior:auto}}
 </style>`;
 
-const hero = `<section id="transformation" class="finished-hero" aria-label="Finished living room concept">
-<img id="film-fallback" class="finished-hero__media" src="/media/urban-luxury-poster.jpg" alt="Warm contemporary living room design concept" fetchpriority="high">
-<video id="opening-film" class="finished-hero__media" src="/media/urban-luxury-hero-30s.mp4" poster="/media/urban-luxury-poster.jpg" muted playsinline loop preload="metadata" aria-label="Animated living room concept"></video>
+const hero = `<section id="transformation" class="finished-hero" aria-label="Urban interior design showcase">
+<img id="film-fallback" class="finished-hero__media" src="/media/urban-showcase-poster.jpg" alt="Warm contemporary living room design concept" fetchpriority="high">
+<video id="opening-film" class="finished-hero__media" src="/media/urban-interior-showcase-60s.mp4" poster="/media/urban-showcase-poster.jpg" muted playsinline loop preload="metadata" aria-label="Cinematic interior design concept showcase"></video>
 <div class="finished-hero__shade" aria-hidden="true"></div>
 <div class="finished-hero__copy"><div class="eyebrow">Interior architecture / Gorakhpur</div><h1>Simply elegant.<br><em>Beautifully yours.</em></h1><p>Considered spaces. Refined materials. A home that feels like you.</p>
 <div class="finished-hero__actions"><a href="#experience">Explore our interiors ↗</a><a href="#project">Plan your project ↗</a><button id="film-toggle" type="button" hidden>Play film</button></div></div>
