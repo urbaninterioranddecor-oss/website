@@ -16,11 +16,22 @@ const css = `<style>
 .finished-hero__actions a,.finished-hero__actions button{padding:10px 14px;text-decoration:none;border:1px solid #f0dfc6;color:#faf4e9;background:#211c17cc}.finished-hero__actions a:first-child{color:#231b14;background:#f0dfc6}
 .finished-hero__actions [hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.finished-hero *{scroll-behavior:auto}}
+
+/* The walkthrough is portrait; preserve the original composition instead of cropping it to a wide frame. */
+.finished-hero::before{content:"";position:absolute;inset:-32px;background:linear-gradient(90deg,#211c17cc,#211c1773),url('/media/urban-walkthrough-poster.jpg') center/cover;filter:blur(28px);z-index:-3}
+.finished-hero__media{object-fit:contain}
+.finished-hero__media[hidden]{display:none}
+@media(min-width:900px){
+  .finished-hero__media{inset:0 6vw 0 auto;width:min(46vw,56.25svh);height:100%;object-fit:contain}
+  .finished-hero__copy{max-width:49vw}
+  .finished-hero__copy h1{font-size:clamp(2.8rem,6.2vw,6.5rem)}
+  .finished-hero__shade{background:linear-gradient(90deg,#17110e96,transparent 67%),linear-gradient(0deg,#17110ebf,transparent 30%)}
+}
 </style>`;
 
 const hero = `<section id="transformation" class="finished-hero" aria-label="Urban interior design showcase">
-<img id="film-fallback" class="finished-hero__media" src="/media/urban-showcase-poster.jpg" alt="Warm contemporary living room design concept" fetchpriority="high">
-<video id="opening-film" class="finished-hero__media" src="/media/urban-interior-showcase-60s.mp4" poster="/media/urban-showcase-poster.jpg" muted playsinline loop preload="metadata" aria-label="Cinematic interior design concept showcase"></video>
+<img id="film-fallback" class="finished-hero__media" src="/media/urban-walkthrough-poster.jpg" alt="Luxury home walkthrough preview" fetchpriority="high">
+<video id="opening-film" class="finished-hero__media" src="/media/urban-walkthrough-web.mp4" poster="/media/urban-walkthrough-poster.jpg" muted playsinline loop preload="metadata" aria-label="Luxury home design inspiration walkthrough"></video>
 <div class="finished-hero__shade" aria-hidden="true"></div>
 <div class="finished-hero__copy"><div class="eyebrow">Interior architecture / Gorakhpur</div><h1>Simply elegant.<br><em>Beautifully yours.</em></h1><p>Considered spaces. Refined materials. A home that feels like you.</p>
 <div class="finished-hero__actions"><a href="#experience">Explore our interiors ↗</a><a href="#project">Plan your project ↗</a><button id="film-toggle" type="button" hidden>Play film</button></div></div>
