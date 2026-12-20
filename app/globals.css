@@ -20,6 +20,6 @@
  .luxury-hero::before{display:none}
  .luxury-poster,.luxury-video,.luxury-poster img{object-fit:cover;object-position:center}
  .luxury-intro{max-width:49vw}.luxury-intro h1{font-size:clamp(55px,6.2vw,104px)}
- .luxury-shade{background:linear-gradient(90deg,#17110e73,transparent 67%),linear-gradient(0deg,#17110ee8 0%,#17110e30 42%,transparent 75%)}
+ .luxury-shade{background:linear-gradient(0deg,#17110ecc 0%,#17110e20 36%,transparent 72%),linear-gradient(90deg,#17110e60 0%,transparent 58%),linear-gradient(180deg,#17110e44,transparent 18%)}
 }
 @media(prefers-reduced-motion:reduce){.luxury-poster{z-index:-3}}

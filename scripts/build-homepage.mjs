@@ -28,12 +28,12 @@ const css = `<style>
  .finished-hero__media,.finished-hero__media img{object-fit:cover;object-position:center}
  .finished-hero__copy{max-width:49vw}
  .finished-hero__copy h1{font-size:clamp(2.8rem,6.2vw,6.5rem)}
- .finished-hero__shade{background:linear-gradient(90deg,#17110e73,transparent 67%),linear-gradient(0deg,#17110ee8 0%,#17110e30 42%,transparent 75%)}
+ .finished-hero__shade{background:linear-gradient(0deg,#17110ecc 0%,#17110e20 36%,transparent 72%),linear-gradient(90deg,#17110e60 0%,transparent 58%),linear-gradient(180deg,#17110e44,transparent 18%)}
 }
 </style>`;
 
 const hero = `<section id="transformation" class="finished-hero" aria-label="Urban interior design showcase">
-<picture class="finished-hero__media"><source media="(min-width: 900px)" srcset="/media/urban-landscape-poster.jpg"><img id="film-fallback" src="/media/urban-walkthrough-poster.jpg" alt="Luxury home design inspiration preview" fetchpriority="high"></picture>
+<picture class="finished-hero__media"><source media="(min-width: 900px)" srcset="/media/urban-landscape-enhanced-poster.jpg"><img id="film-fallback" src="/media/urban-walkthrough-poster.jpg" alt="Luxury home design inspiration preview" fetchpriority="high"></picture>
 <video id="opening-film" class="finished-hero__media" muted playsinline loop preload="metadata" aria-label="Cinematic luxury home design inspiration"></video>
 <div class="finished-hero__shade" aria-hidden="true"></div>
 <div class="finished-hero__copy"><div class="eyebrow">Interior architecture / Gorakhpur</div><h1>Simply elegant.<br><em>Beautifully yours.</em></h1><p>Considered spaces. Refined materials. A home that feels like you.</p>
@@ -69,8 +69,8 @@ const player = `<script>
   document.addEventListener('visibilitychange', update);
   const section = document.getElementById('transformation');
   const chooseFilm = () => {
-    const source = desktop.matches ? '/media/urban-landscape-regenerated-15s.mp4' : '/media/urban-walkthrough-web.mp4';
-    const poster = desktop.matches ? '/media/urban-landscape-poster.jpg' : '/media/urban-walkthrough-poster.jpg';
+    const source = desktop.matches ? '/media/urban-landscape-enhanced-15s.mp4' : '/media/urban-walkthrough-web.mp4';
+    const poster = desktop.matches ? '/media/urban-landscape-enhanced-poster.jpg' : '/media/urban-walkthrough-poster.jpg';
     if (film.getAttribute('src') === source) return;
     film.hidden = false;
     button.hidden = false;
