@@ -30,65 +30,96 @@ const css = `<style>
  .finished-hero__copy h1{font-size:clamp(2.8rem,6.2vw,6.5rem)}
  .finished-hero__shade{background:linear-gradient(0deg,#17110ecc 0%,#17110e20 36%,transparent 72%),linear-gradient(90deg,#17110e60 0%,transparent 58%),linear-gradient(180deg,#17110e44,transparent 18%)}
 }
+
+.finished-story{position:relative;min-height:100svh;background:#211c17}
+.finished-story.scroll-enabled{height:360svh}
+.finished-story.scroll-enabled .finished-hero{position:sticky;top:0;height:100svh;min-height:0}
+.finished-hero__video{opacity:0}
+.finished-hero__video.is-ready{opacity:1}
+.finished-hero__progress{position:absolute;right:6vw;bottom:28px;left:6vw;display:flex;align-items:center;gap:14px;font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:#faf4e9}
+.finished-hero__progress[hidden]{display:none}
+.finished-hero__track{flex:1;height:2px;background:#fff6;overflow:hidden}
+.finished-hero__track i{display:block;height:100%;width:100%;background:#f1d2ab;transform:scaleX(0);transform-origin:left}
+.finished-hero__progress a{font-size:10px;color:#faf4e9;white-space:nowrap;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:899px){.finished-story.scroll-enabled{height:320svh}.finished-hero__progress{bottom:24px;gap:10px;letter-spacing:.07em}}
+@media(max-height:620px){.finished-hero{padding-top:75px;padding-bottom:58px}.finished-hero__copy h1{font-size:clamp(2rem,5vw,3.5rem)}.finished-hero__actions{margin-top:12px}.finished-hero__progress{bottom:16px}}
+@media(prefers-reduced-motion:reduce){.finished-story.scroll-enabled{height:100svh}.finished-story.scroll-enabled .finished-hero{position:relative}}
 </style>`;
 
-const hero = `<section id="transformation" class="finished-hero" aria-label="Urban interior design showcase">
+const hero = `<section id="transformation" class="finished-story" aria-label="Urban interior design showcase"><div class="finished-hero">
 <picture class="finished-hero__media"><source media="(min-width: 900px)" srcset="/media/urban-landscape-enhanced-poster.jpg"><img id="film-fallback" src="/media/urban-walkthrough-poster.jpg" alt="Luxury home design inspiration preview" fetchpriority="high"></picture>
-<video id="opening-film" class="finished-hero__media" muted playsinline loop preload="metadata" aria-label="Cinematic luxury home design inspiration"></video>
+<video id="opening-film" class="finished-hero__media finished-hero__video" muted playsinline preload="auto" aria-label="Scroll-controlled luxury home design inspiration" hidden></video>
 <div class="finished-hero__shade" aria-hidden="true"></div>
 <div class="finished-hero__copy"><div class="eyebrow">Interior architecture / Gorakhpur</div><h1>Simply elegant.<br><em>Beautifully yours.</em></h1><p>Considered spaces. Refined materials. A home that feels like you.</p>
-<div class="finished-hero__actions"><a href="#experience">Explore our interiors ↗</a><a href="#project">Plan your project ↗</a><button id="film-toggle" type="button" hidden>Play film</button></div></div>
-</section>`;
+<div class="finished-hero__actions"><a href="#experience">Explore our interiors ↗</a><a href="#project">Plan your project ↗</a></div></div>
+<div class="finished-hero__progress" id="film-progress" hidden><span id="film-instruction">Scroll to explore ↓</span><div class="finished-hero__track" aria-hidden="true"><i id="film-fill"></i></div><a href="#experience">Skip film ↗</a></div>
+</div></section>`;
 
 const player = `<script>
 (() => {
   const film = document.getElementById('opening-film');
-  const button = document.getElementById('film-toggle');
+  const section = document.getElementById('transformation');
+  const stage = section.querySelector('.finished-hero');
+  const progress = document.getElementById('film-progress');
+  const instruction = document.getElementById('film-instruction');
+  const fill = document.getElementById('film-fill');
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
-
   const desktop = matchMedia('(min-width: 900px)');
-
-  let visible = false, userPaused = false, manualPlay = false;
-  const sync = () => { button.textContent = film.paused ? 'Play film' : 'Pause film'; };
-  const update = () => {
-    if (document.hidden || !visible || userPaused || (preference.matches && !manualPlay)) film.pause();
-    else film.play().catch(sync);
-  };
+  let raf = 0, failed = false;
+  const enabled = () => !preference.matches && !failed;
+  function draw() {
+    raf = 0;
+    if (!enabled()) return;
+    const distance = Math.max(1, section.offsetHeight - stage.offsetHeight);
+    const p = Math.max(0, Math.min(1, -section.getBoundingClientRect().top / distance));
+    fill.style.transform = 'scaleX(' + p + ')';
+    if (film.readyState < 1 || !Number.isFinite(film.duration) || film.seeking) return;
+    const lastFrame = 1 / (desktop.matches ? 60 : 30);
+    const target = p * Math.max(0, film.duration - lastFrame);
+    if (Math.abs(film.currentTime - target) > lastFrame / 2) film.currentTime = target;
+  }
+  function schedule() { if (!raf) raf = requestAnimationFrame(draw); }
+  function applyMode() {
+    section.classList.toggle('scroll-enabled', enabled());
+    progress.hidden = !enabled();
+    film.hidden = !enabled();
+    film.pause();
+    schedule();
+  }
+  function chooseFilm() {
+    const source = desktop.matches ? '/media/urban-landscape-scroll-15s.mp4' : '/media/urban-portrait-scroll.mp4';
+    const poster = desktop.matches ? '/media/urban-landscape-enhanced-poster.jpg' : '/media/urban-walkthrough-poster.jpg';
+    if (film.getAttribute('src') !== source && !preference.matches) {
+      failed = false;
+      film.classList.remove('is-ready');
+      instruction.textContent = 'Loading film…';
+      film.poster = poster;
+      film.src = source;
+    }
+    applyMode();
+  }
   film.muted = true;
   film.defaultMuted = true;
-  film.addEventListener('play', sync);
-  film.addEventListener('pause', sync);
-  film.addEventListener('error', () => { film.hidden = true; button.hidden = true; });
-  button.hidden = Boolean(film.error);
-  if (film.error) film.hidden = true;
-  button.addEventListener('click', () => {
-    userPaused = !film.paused; manualPlay = !userPaused;
-    if (userPaused) film.pause(); else film.play().catch(sync);
+  film.loop = false;
+  film.addEventListener('loadedmetadata', schedule);
+  film.addEventListener('loadeddata', () => {
+    film.classList.add('is-ready');
+    instruction.textContent = 'Scroll to explore ↓';
+    schedule();
   });
-  preference.addEventListener('change', () => { manualPlay = false; update(); });
-  document.addEventListener('visibilitychange', update);
-  const section = document.getElementById('transformation');
-  const chooseFilm = () => {
-    const source = desktop.matches ? '/media/urban-landscape-enhanced-15s.mp4' : '/media/urban-walkthrough-web.mp4';
-    const poster = desktop.matches ? '/media/urban-landscape-enhanced-poster.jpg' : '/media/urban-walkthrough-poster.jpg';
-    if (film.getAttribute('src') === source) return;
-    film.hidden = false;
-    button.hidden = false;
-    film.poster = poster;
-    film.src = source;
-    update();
-  };
+  film.addEventListener('seeked', schedule);
+  film.addEventListener('play', () => film.pause());
+  film.addEventListener('error', () => {
+    failed = true;
+    film.classList.remove('is-ready');
+    applyMode();
+  });
+  window.addEventListener('scroll', schedule, {passive:true});
+  window.addEventListener('resize', schedule, {passive:true});
+  document.addEventListener('visibilitychange', schedule);
   desktop.addEventListener('change', chooseFilm);
-  film.addEventListener('loadeddata', update);
-  const rect = section.getBoundingClientRect();
-  visible = rect.bottom > 0 && rect.top < window.innerHeight;
+  preference.addEventListener('change', chooseFilm);
   chooseFilm();
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      update();
-    }, { threshold: .15 }).observe(section);
-  }
 })();
 </script>`;
 
